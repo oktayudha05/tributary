@@ -117,4 +117,52 @@ func TestRealmEndToEndWaterfallAndClaim(cur realm, t *testing.T) {
 	if !strings.Contains(addrView, "70000 ugnot") {
 		t.Fatalf("addr render missing claimed amount: %s", addrView)
 	}
+
+	// Test permissionless ClaimFor: aDonor pays gas to flush aLibA's 150,000 ugnot directly to aLibA
+	testing.SetRealm(testing.NewUserRealm(aDonor))
+	testing.SetOriginCaller(aDonor)
+	flushed := ClaimFor(cross(cur), aLibA)
+	if flushed != 150000 || ro.GetCoin(aLibA, denom) != 150000 || PendingBalance(aLibA) != 0 {
+		t.Fatalf("ClaimFor failed: flushed=%d bal=%d pending=%d", flushed, ro.GetCoin(aLibA, denom), PendingBalance(aLibA))
+	}
+
+	// Test SetBeneficiary on unlocked node (avl-tree) and verify non-owner is rejected
+	newBen := testutils.TestAddress("realm_libA_treasury")
+	testing.SetRealm(testing.NewUserRealm(aDonor))
+	testing.SetOriginCaller(aDonor)
+	uassert.AbortsWithMessage(t, cur, "tributary: caller is not node owner", func() {
+		SetBeneficiary(cross(cur), "avl-tree", newBen)
+	})
+	testing.SetRealm(testing.NewUserRealm(aLibA))
+	testing.SetOriginCaller(aLibA)
+	SetBeneficiary(cross(cur), "avl-tree", newBen)
+
+	// Test DepositWithBanker rejects non-canonical fake banker
+	uassert.AbortsWithMessage(t, cur, "tributary: non-canonical banker rejected", func() {
+		DepositWithBanker(cross(cur), "swap-ui", "spoof", fakeBanker{}, 1000)
+	})
+
+	// Second prime deposit (500,003 ugnot) verifies newBen gets AVLTree's retained share with 0 dust
+	const dep2 int64 = 500003
+	testing.IssueCoins(realmAddr, chain.NewCoins(chain.NewCoin(denom, dep2)))
+	testing.SetRealm(testing.NewUserRealm(aDonor))
+	testing.SetOriginCaller(aDonor)
+	testing.SetOriginSend(chain.NewCoins(chain.NewCoin(denom, dep2)))
+	Deposit(cross(cur), "swap-ui", "prime stress #2")
+
+	if TotalRouted() != deposit+dep2 {
+		t.Fatalf("TotalRouted=%d want %d", TotalRouted(), deposit+dep2)
+	}
+	if PendingBalance(newBen) <= 0 {
+		t.Fatalf("expected newBen to receive AVLTree retained share, got %d", PendingBalance(newBen))
+	}
 }
+
+type fakeBanker struct{}
+
+func (fakeBanker) GetCoins(address) chain.Coins        { return nil }
+func (fakeBanker) GetCoin(address, string) int64       { return 0 }
+func (fakeBanker) SendCoins(address, address, chain.Coins) {}
+func (fakeBanker) TotalCoin(string) int64              { return 0 }
+func (fakeBanker) IssueCoin(address, string, int64)    {}
+func (fakeBanker) RemoveCoin(address, string, int64)   {}
