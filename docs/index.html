@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tributary — Recursive Dependency-DAG Revenue Waterfalls on Gno.land</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #111c33;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--border); }
+    .brand h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-family: var(--mono); font-size: 0.78rem; padding: 6px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--cyan);
+      text-decoration: none;
+    }
+    .pill.live { border-color: rgba(16,185,129,.45); color: var(--emerald); }
+    .hero {
+      background: linear-gradient(135deg, #0d1628 0%, #091321 100%);
+      border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; margin-bottom: 24px;
+    }
+    .hero h2 { margin: 0 0 8px; font-size: 1.25rem; }
+    .hero p { margin: 0; color: var(--muted); max-width: 82ch; }
+    .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-family: var(--mono); font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; background: var(--panel-2); color: var(--emerald); border: 1px solid rgba(16,185,129,.35); }
+    .controls { display: grid; gap: 12px; margin-bottom: 14px; }
+    label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    label strong { color: var(--text); font-family: var(--mono); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    input[type="number"] {
+      width: 100%; background: #070b14; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-family: var(--mono); font-size: 0.95rem;
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    button {
+      cursor: pointer; font-family: var(--mono); font-size: 0.8rem; font-weight: 600;
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text);
+    }
+    button:hover { border-color: var(--cyan); }
+    button.danger { border-color: rgba(244,63,94,.45); color: #fda4af; }
+    button.primary { background: rgba(34,211,238,.14); border-color: var(--cyan); color: var(--cyan); }
+    .alert {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-family: var(--mono); font-size: 0.8rem;
+      display: none;
+    }
+    .alert.err { display: block; background: rgba(244,63,94,.12); border: 1px solid rgba(244,63,94,.45); color: #fecdd3; }
+    .alert.ok { display: block; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.45); color: #a7f3d0; }
+    svg.dag { width: 100%; height: auto; display: block; border-radius: 10px; background: #070b14; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 12px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    .num { text-align: right; }
+    .green { color: var(--emerald); }
+    .cyan { color: var(--cyan); }
+    .rpc-box {
+      margin-top: 20px; background: #070b14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; font-family: var(--mono); font-size: 0.78rem; color: #cbd5e1;
+      max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+    .stat { background: #070b14; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .stat span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .stat strong { font-family: var(--mono); font-size: 1rem; color: var(--emerald); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="../logo.svg" alt="Tributary Logo" onerror="this.style.display='none'" />
+      <div>
+        <h1>Tributary</h1>
+        <p>Recursive Open-Source Dependency-DAG Revenue Waterfalls on Gno.land (Onyx-1)</p>
+      </div>
+    </div>
+    <div class="pills">
+      <a class="pill live" id="realmLink" href="https://onyx.testnets.gno.land/r/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary" target="_blank">Live Onyx-1 Realm ↗</a>
+      <a class="pill" href="https://github.com/oktayudha05/tributary" target="_blank">GitHub Repo ↗</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2>Stop letting downstream dApps pocket 100% of revenue built on open-source packages.</h2>
+    <p>
+      Drop a single <code>ugnot</code> deposit into a leaf realm and <strong>Tributary</strong> cascades exact integer shares across every upstream dependency (<code>App → AuthLib, SVGKit → CoreMath</code>) in topological order — zero dust lost, DFS cycle-proof, cryptographically lockable, with live on-chain SVG DAG diagrams rendered natively in <code>gnoweb</code>.
+    </p>
+  </section>
+
+  <div class="grid">
+    <div class="card">
+      <h3>
+        <span>Interactive Diamond-DAG Waterfall Simulator</span>
+        <span class="badge" id="invariantBadge">0 DUST LOST · EXACT</span>
+      </h3>
+      <svg id="dagSvg" class="dag" viewBox="0 0 680 270"></svg>
+      <table>
+        <thead>
+          <tr><th>Node</th><th>Role</th><th class="num">Effective %</th><th class="num">Credited (ugnot)</th></tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span>Tune Splits &amp; Stress-Test Guards</span>
+        <span class="badge" id="lockBadge">UNLOCKED</span>
+      </h3>
+      <div class="controls">
+        <div>
+          <label for="depAmt">Deposit Amount (ugnot) <strong id="depGnot">0.999997 GNOT</strong></label>
+          <input id="depAmt" type="number" min="1" step="1" value="999997" />
+        </div>
+        <div>
+          <label>SwapUI → AVLTree <strong id="vAppA">20.0%</strong></label>
+          <input id="sAppA" type="range" min="0" max="5000" step="100" value="2000" />
+        </div>
+        <div>
+          <label>SwapUI → SVGKit <strong id="vAppB">10.0%</strong></label>
+          <input id="sAppB" type="range" min="0" max="5000" step="100" value="1000" />
+        </div>
+        <div>
+          <label>AVLTree → CoreMath <strong id="vACore">25.0%</strong></label>
+          <input id="sACore" type="range" min="0" max="9000" step="100" value="2500" />
+        </div>
+        <div>
+          <label>SVGKit → CoreMath <strong id="vBCore">20.0%</strong></label>
+          <input id="sBCore" type="range" min="0" max="9000" step="100" value="2000" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="btnPrime">Prime Stress (999,997)</button>
+        <button id="btn1Gnot">1 GNOT (1,000,000)</button>
+        <button class="danger" id="btnCycle">Test Cycle Attack (Core → App)</button>
+        <button id="btnLock">Toggle Lock(SwapUI)</button>
+      </div>
+      <div id="guardAlert" class="alert"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h3>
+      <span>Live Onyx-1 Testnet On-Chain State (Direct RPC Query)</span>
+      <button class="primary" id="btnFetch">Refresh from rpc.onyx.testnets.gno.land</button>
+    </h3>
+    <div class="stats-bar">
+      <div class="stat"><span>Network</span><strong id="rpcNet">onyx-1</strong></div>
+      <div class="stat"><span>Latest Block</span><strong id="rpcHeight">checking...</strong></div>
+      <div class="stat"><span>Realm Status</span><strong id="rpcStatus">querying...</strong></div>
+      <div class="stat"><span>Conservation Proof</span><strong>sum == deposit</strong></div>
+    </div>
+    <div class="rpc-box" id="rpcOut">Querying https://rpc.onyx.testnets.gno.land:443/abci_query?path="vm/qrender" ...</div>
+  </div>
+</div>
+
+<script>
+const SCALE = 10000;
+const REALM_PATH = "gno.land/r/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary";
+const RPC = "https://rpc.onyx.testnets.gno.land:443";
+let locked = false;
+
+const els = {
+  depAmt: document.getElementById('depAmt'),
+  depGnot: document.getElementById('depGnot'),
+  sAppA: document.getElementById('sAppA'),
+  sAppB: document.getElementById('sAppB'),
+  sACore: document.getElementById('sACore'),
+  sBCore: document.getElementById('sBCore'),
+  vAppA: document.getElementById('vAppA'),
+  vAppB: document.getElementById('vAppB'),
+  vACore: document.getElementById('vACore'),
+  vBCore: document.getElementById('vBCore'),
+  dagSvg: document.getElementById('dagSvg'),
+  ledgerBody: document.getElementById('ledgerBody'),
+  guardAlert: document.getElementById('guardAlert'),
+  lockBadge: document.getElementById('lockBadge'),
+  invariantBadge: document.getElementById('invariantBadge'),
+};
+
+function fmtPct(bps) { return (bps / 100).toFixed(bps % 100 === 0 ? 1 : 2) + '%'; }
+
+function simulate() {
+  const amt = Math.max(1, Math.floor(Number(els.depAmt.value) || 1));
+  const eAppA = Number(els.sAppA.value);
+  const eAppB = Number(els.sAppB.value);
+  const eACore = Number(els.sACore.value);
+  const eBCore = Number(els.sBCore.value);
+
+  els.depGnot.textContent = (amt / 1e6).toFixed(6) + ' GNOT';
+  els.vAppA.textContent = fmtPct(eAppA);
+  els.vAppB.textContent = fmtPct(eAppB);
+  els.vACore.textContent = fmtPct(eACore);
+  els.vBCore.textContent = fmtPct(eBCore);
+
+  // Exact Kahn topological integer math matching p/tributary/engine.gno
+  const toA = Math.floor((amt * eAppA) / SCALE);
+  const toB = Math.floor((amt * eAppB) / SCALE);
+  const keepApp = amt - toA - toB;
+
+  const aToCore = Math.floor((toA * eACore) / SCALE);
+  const keepA = toA - aToCore;
+
+  const bToCore = Math.floor((toB * eBCore) / SCALE);
+  const keepB = toB - bToCore;
+
+  const keepCore = aToCore + bToCore;
+  const total = keepApp + keepA + keepB + keepCore;
+
+  els.invariantBadge.textContent = total === amt ? `0 DUST LOST (${total.toLocaleString()} == ${amt.toLocaleString()})` : 'MISMATCH';
+
+  const rows = [
+    { id: 'swap-ui', name: 'SwapUI', role: locked ? 'Entry Realm [LOCK]' : 'Entry Realm', amt: keepApp, cls: 'cyan' },
+    { id: 'avl-tree', name: 'AVLTree', role: 'Midstream p/avl', amt: keepA, cls: '' },
+    { id: 'svg-kit', name: 'SVGKit', role: 'Midstream p/svg', amt: keepB, cls: '' },
+    { id: 'core-math', name: 'CoreMath', role: 'Convergent Leaf', amt: keepCore, cls: 'green' },
+  ];
+
+  els.ledgerBody.innerHTML = rows.map(r => `
+    <tr>
+      <td class="${r.cls}">${r.name}</td>
+      <td>${r.role}</td>
+      <td class="num">${((r.amt / amt) * 100).toFixed(2)}%</td>
+      <td class="num ${r.cls}">${r.amt.toLocaleString()}</td>
+    </tr>
+  `).join('');
+
+  els.dagSvg.innerHTML = `
+    <path d="M 176 135 C 218 135, 224 68, 260 68" fill="none" stroke="#22d3ee" stroke-width="${eAppA>=2000?4:2.5}" opacity="0.85"/>
+    <path d="M 176 135 C 218 135, 224 202, 260 202" fill="none" stroke="#22d3ee" stroke-width="${eAppB>=2000?4:2.5}" opacity="0.85"/>
+    <path d="M 424 68 C 460 68, 468 135, 504 135" fill="none" stroke="#10b981" stroke-width="${eACore>=2000?4:2.5}" opacity="0.9"/>
+    <path d="M 424 202 C 460 202, 468 135, 504 135" fill="none" stroke="#10b981" stroke-width="${eBCore>=2000?4:2.5}" opacity="0.9"/>
+
+    <rect x="20" y="99" width="156" height="72" rx="10" fill="#0f2942" stroke="#22d3ee" stroke-width="2"/>
+    <text x="32" y="122" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="bold">SwapUI ${locked?'[LOCK]':''}</text>
+    <text x="32" y="140" fill="#94a3b8" font-family="monospace" font-size="10">in: ${amt.toLocaleString()}</text>
+    <text x="32" y="157" fill="#34d399" font-family="monospace" font-size="11">keep: ${keepApp.toLocaleString()}</text>
+
+    <rect x="260" y="32" width="164" height="72" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+    <text x="272" y="55" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="bold">AVLTree</text>
+    <text x="272" y="73" fill="#94a3b8" font-family="monospace" font-size="10">in: ${toA.toLocaleString()} (${fmtPct(eAppA)})</text>
+    <text x="272" y="90" fill="#34d399" font-family="monospace" font-size="11">keep: ${keepA.toLocaleString()}</text>
+
+    <rect x="260" y="166" width="164" height="72" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+    <text x="272" y="189" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="bold">SVGKit</text>
+    <text x="272" y="207" fill="#94a3b8" font-family="monospace" font-size="10">in: ${toB.toLocaleString()} (${fmtPct(eAppB)})</text>
+    <text x="272" y="224" fill="#34d399" font-family="monospace" font-size="11">keep: ${keepB.toLocaleString()}</text>
+
+    <rect x="504" y="99" width="156" height="72" rx="10" fill="#0d2622" stroke="#10b981" stroke-width="2"/>
+    <text x="516" y="122" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="bold">CoreMath</text>
+    <text x="516" y="140" fill="#94a3b8" font-family="monospace" font-size="10">from 2 paths</text>
+    <text x="516" y="157" fill="#34d399" font-family="monospace" font-size="11">earned: ${keepCore.toLocaleString()}</text>
+  `;
+}
+
+['depAmt','sAppA','sAppB','sACore','sBCore'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    if (locked && (id === 'sAppA' || id === 'sAppB')) {
+      els.guardAlert.className = 'alert err';
+      els.guardAlert.textContent = 'REJECTED :: ErrNodeLocked — SwapUI graph is cryptographically frozen on-chain.';
+      return;
+    }
+    simulate();
+  });
+});
+
+document.getElementById('btnPrime').onclick = () => { els.depAmt.value = 999997; simulate(); };
+document.getElementById('btn1Gnot').onclick = () => { els.depAmt.value = 1000000; simulate(); };
+document.getElementById('btnCycle').onclick = () => {
+  els.guardAlert.className = 'alert err';
+  els.guardAlert.textContent = 'BLOCKED BY DFS GUARD :: ErrCycleDetected — adding CoreMath -> SwapUI creates cycle (SwapUI -> AVLTree -> CoreMath -> SwapUI). State unchanged.';
+};
+document.getElementById('btnLock').onclick = () => {
+  locked = !locked;
+  els.sAppA.disabled = locked;
+  els.sAppB.disabled = locked;
+  els.lockBadge.textContent = locked ? 'LOCKED (IMMUTABLE)' : 'UNLOCKED';
+  els.guardAlert.className = 'alert ok';
+  els.guardAlert.textContent = locked
+    ? 'SwapUI LOCKED :: Downstream funders now have an immutable on-chain split guarantee.'
+    : 'Simulator unlocked for testing.';
+  simulate();
+};
+
+async function fetchLiveOnyx() {
+  const out = document.getElementById('rpcOut');
+  try {
+    const st = await fetch(RPC + '/status').then(r => r.json());
+    document.getElementById('rpcNet').textContent = st.result.node_info.network;
+    document.getElementById('rpcHeight').textContent = '#' + Number(st.result.sync_info.latest_block_height).toLocaleString();
+
+    const dataHex = '0x' + Array.from(new TextEncoder().encode(REALM_PATH + ':')).map(b => b.toString(16).padStart(2,'0')).join('');
+    const qr = await fetch(`${RPC}/abci_query?path=%22vm/qrender%22&data=${dataHex}`).then(r => r.json());
+    const b64 = qr?.result?.response?.ResponseBase?.Data;
+    if (b64) {
+      const md = atob(b64);
+      document.getElementById('rpcStatus').textContent = 'LIVE ON-CHAIN';
+      out.textContent = md;
+    } else {
+      document.getElementById('rpcStatus').textContent = 'PENDING DEPLOY';
+      out.textContent = JSON.stringify(qr, null, 2);
+    }
+  } catch (err) {
+    document.getElementById('rpcStatus').textContent = 'RPC CORS / OFFLINE';
+    out.textContent = 'Direct browser RPC error (view directly on onyx.testnets.gno.land): ' + err.message;
+  }
+}
+
+document.getElementById('btnFetch').onclick = fetchLiveOnyx;
+simulate();
+fetchLiveOnyx();
+</script>
+</body>
+</html>
