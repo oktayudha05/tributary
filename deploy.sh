@@ -69,4 +69,31 @@ call_tx -func Deposit -args swap-ui -args "Genesis diamond waterfall (0 dust pro
 echo "==> 7. Executing Real On-Chain Claim()"
 call_tx -func Claim
 
-echo "==> DONE! Live at https://onyx.testnets.gno.land/r/${ADDR}/tributary"
+DEMO_PATH="gno.land/r/${ADDR}/tributary_demo"
+echo "==> 8. Deploying Composable Consumer Realm ${DEMO_PATH}"
+printf "\n" | "$GNOKEY" maketx addpkg \
+  -pkgpath "$DEMO_PATH" \
+  -pkgdir ./r/tributary_demo \
+  -gas-fee 1000000ugnot \
+  -gas-wanted 15000000 \
+  -max-deposit 10000000ugnot \
+  -chainid "$CHAIN_ID" \
+  -remote "$REMOTE" \
+  -broadcast \
+  -insecure-password-stdin \
+  "$KEY"
+
+echo "==> 9. Executing Cross-Realm Composable SwapDemo (10% auto-streamed via DepositWithBanker)"
+printf "\n" | "$GNOKEY" maketx call \
+  -pkgpath "$DEMO_PATH" \
+  -func SwapDemo -args "cross-realm waterfall proof" \
+  -send 500000ugnot \
+  -gas-fee 500000ugnot \
+  -gas-wanted 8000000 \
+  -chainid "$CHAIN_ID" \
+  -remote "$REMOTE" \
+  -broadcast \
+  -insecure-password-stdin \
+  "$KEY"
+
+echo "==> DONE! Live at https://onyx.testnets.gno.land/r/${ADDR}/tributary and https://onyx.testnets.gno.land/r/${ADDR}/tributary_demo"

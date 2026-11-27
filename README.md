@@ -61,7 +61,8 @@ Existing splitters only pay a flat, one-hop recipient list. Real software is a *
 
 - **Testnet Network:** Gno.land Onyx (`onyx-1`, `https://rpc.onyx.testnets.gno.land:443`)
 - **Live Package (`p/tributary`):** `https://onyx.testnets.gno.land/p/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary`
-- **Live Realm (`r/tributary`):** `https://onyx.testnets.gno.land/r/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary`
+- **Live Core Realm (`r/tributary`):** `https://onyx.testnets.gno.land/r/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary`
+- **Live Composable Consumer Realm (`r/tributary_demo`):** `https://onyx.testnets.gno.land/r/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary_demo` (proves 5-line cross-realm fee streaming via `DepositWithBanker`)
 - **Interactive Simulator & Live RPC Explorer:** `https://oktayudha05.github.io/tributary/`
 - **Deployer Address:** `g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63`
 

@@ -1,4 +1,5 @@
 use (
 	./p/tributary
 	./r/tributary
+	./r/tributary_demo
 )
