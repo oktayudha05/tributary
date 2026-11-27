@@ -14,8 +14,8 @@ printf "\n" | "$GNOKEY" maketx addpkg \
   -pkgpath "$PKG_PATH" \
   -pkgdir ./p/tributary \
   -gas-fee 1000000ugnot \
-  -gas-wanted 15000000 \
-  -max-deposit 10000000ugnot \
+  -gas-wanted 55000000 \
+  -max-deposit 20000000ugnot \
   -chainid "$CHAIN_ID" \
   -remote "$REMOTE" \
   -broadcast \
@@ -27,8 +27,8 @@ printf "\n" | "$GNOKEY" maketx addpkg \
   -pkgpath "$REALM_PATH" \
   -pkgdir ./r/tributary \
   -gas-fee 1000000ugnot \
-  -gas-wanted 20000000 \
-  -max-deposit 10000000ugnot \
+  -gas-wanted 55000000 \
+  -max-deposit 20000000ugnot \
   -chainid "$CHAIN_ID" \
   -remote "$REMOTE" \
   -broadcast \
@@ -39,8 +39,8 @@ call_tx() {
   printf "\n" | "$GNOKEY" maketx call \
     -pkgpath "$REALM_PATH" \
     "$@" \
-    -gas-fee 500000ugnot \
-    -gas-wanted 8000000 \
+    -gas-fee 300000ugnot \
+    -gas-wanted 15000000 \
     -chainid "$CHAIN_ID" \
     -remote "$REMOTE" \
     -broadcast \
@@ -75,8 +75,8 @@ printf "\n" | "$GNOKEY" maketx addpkg \
   -pkgpath "$DEMO_PATH" \
   -pkgdir ./r/tributary_demo \
   -gas-fee 1000000ugnot \
-  -gas-wanted 15000000 \
-  -max-deposit 10000000ugnot \
+  -gas-wanted 55000000 \
+  -max-deposit 20000000ugnot \
   -chainid "$CHAIN_ID" \
   -remote "$REMOTE" \
   -broadcast \
@@ -88,8 +88,8 @@ printf "\n" | "$GNOKEY" maketx call \
   -pkgpath "$DEMO_PATH" \
   -func SwapDemo -args "cross-realm waterfall proof" \
   -send 500000ugnot \
-  -gas-fee 500000ugnot \
-  -gas-wanted 8000000 \
+  -gas-fee 300000ugnot \
+  -gas-wanted 15000000 \
   -chainid "$CHAIN_ID" \
   -remote "$REMOTE" \
   -broadcast \

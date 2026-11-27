@@ -57,14 +57,29 @@ Existing splitters only pay a flat, one-hop recipient list. Real software is a *
 
 ---
 
-## Live Deployment & Links (`onyx-1`)
+## Live Deployment & Verified On-Chain Proofs (`onyx-1`)
 
 - **Testnet Network:** Gno.land Onyx (`onyx-1`, `https://rpc.onyx.testnets.gno.land:443`)
-- **Live Package (`p/tributary`):** `https://onyx.testnets.gno.land/p/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary`
-- **Live Core Realm (`r/tributary`):** `https://onyx.testnets.gno.land/r/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary`
-- **Live Composable Consumer Realm (`r/tributary_demo`):** `https://onyx.testnets.gno.land/r/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary_demo` (proves 5-line cross-realm fee streaming via `DepositWithBanker`)
-- **Interactive Simulator & Live RPC Explorer:** `https://oktayudha05.github.io/tributary/`
+- **Live Package (`p/tributary`):** https://onyx.testnets.gno.land/p/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary (`Block 1451575`, TX `GMJuvqPUFP+jbFdj6u7ze05xBZ2Yoz8v4iJXje48zP4=`)
+- **Live Core Realm (`r/tributary`):** https://onyx.testnets.gno.land/r/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary (`Block 1451577`, TX `Zddy/PLNQqq8l0ipfCnRlLGAlp1guEKpjBSK+bh7w6M=`)
+- **Live Composable Consumer Realm (`r/tributary_demo`):** https://onyx.testnets.gno.land/r/g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63/tributary_demo (`Block 1451627`, TX `Q9i0xnFI9YYOCvG0lE2v2u1avtwIMa55iBSaWdnPZ+o=`)
+- **Interactive Simulator & Live Onyx-1 RPC Explorer:** https://oktayudha05.github.io/tributary/
+- **Demo Walkthrough Video (`.mp4`):** https://raw.githubusercontent.com/oktayudha05/tributary/main/tributary-demo.mp4
 - **Deployer Address:** `g196fz02krdlf6fc7a7p2w8e4rkywepwn5c9nh63`
+
+### Verified Live Transactions on Onyx-1 (`1,049,997 ugnot` Routed, `0 ugnot` Dust)
+
+| Action | Block | TX Hash | Result |
+|---|---:|---|---|
+| Deploy `p/tributary` | `1451575` | `GMJuvqPUFP+jbFdj6u7ze05xBZ2Yoz8v4iJXje48zP4=` | Pure DAG engine live |
+| Deploy `r/tributary` | `1451577` | `Zddy/PLNQqq8l0ipfCnRlLGAlp1guEKpjBSK+bh7w6M=` | Stateful escrow & `gnoweb` SVG live |
+| Register 4-node Diamond DAG & Wire Splits | `1451606–1451617` | `ntW9T3q/...` → `dvhSABz...` | `SwapUI → AVLTree, SVGKit → CoreMath` |
+| Cryptographic `Lock` (`swap-ui` & `core-math`) | `1451619–1451621` | `jCvZ9aZ...`, `PcWdW/z...` | Immutable split guarantees frozen |
+| Prime `Deposit` (`999,997 ugnot`, 4 hops) | `1451623` | `G+9UsqoI5+9iLkMy3X6HqN80/boW4pc9SE5kK7bJp4k=` | Zero-dust cascade across 4 nodes |
+| Real On-Chain `Claim()` | `1451625` | `gRgqiK89Ojq7aS21Xmg36RqJBhdLdf+775EzQn0KK3Y=` | Withdrew exact `999,997 ugnot` |
+| Cross-Realm `SwapDemo` (`DepositWithBanker`) | `1451641` | `Cv02Z9oPHDPMmX0LMtmxkbaULQ8Gllh2lxUeQCBgurQ=` | Streamed `50,000 ugnot` from `r/tributary_demo` into `r/tributary` + refunded `450,000 ugnot` |
+
+![Live Onyx-1 gnoweb On-Chain SVG Waterfall](preview-onyx.png)
 
 ---
 
